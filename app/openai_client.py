@@ -1,33 +1,28 @@
-from openai import OpenAI
 import os
+import openai
 
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
+openai.api_key = os.getenv("OPENAI_API_KEY")
 
 
-def chat_completion(messages: list):
-    """Call GPT model with messages prompt."""
-
+def chat_completion(messages):
     try:
-        resp = client.chat.completions.create(
+        resp = openai.chat.completions.create(
             model="gpt-4o-mini",
             messages=messages,
-            max_tokens=500
+            temperature=0.4,
         )
-        return resp.choices[0].message.content
-
+        return resp.choices[0].message["content"]
     except Exception as e:
         print("OpenAI chat error:", e)
-        return None
+        return "Sorry — I'm having trouble generating a response right now."
 
 
-def moderate_text(text: str):
-    """Run OpenAI moderation."""
+def moderate_text(text):
     try:
-        result = client.moderations.create(
-            model="omni-moderation-latest",
-            input=text
+        resp = openai.moderations.create(
+            model="omni-moderation-latest", input=text
         )
-        return result.results[0]  # <--- correct structure
+        return resp.results[0]
     except Exception as e:
         print("Moderation error:", e)
         return None
